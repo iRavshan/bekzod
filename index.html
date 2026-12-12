@@ -7,74 +7,122 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #0f172a);
-      --card: var(--tg-theme-secondary-bg-color, #1e293b);
-      --text: var(--tg-theme-text-color, #f8fafc);
-      --hint: var(--tg-theme-hint-color, #94a3b8);
-      --btn: var(--tg-theme-button-color, #3b82f6);
-      --btn-text: var(--tg-theme-button-text-color, #ffffff);
+      --bg: #0b0f17;
+      --card: #151b26;
+      --text: #f8fafc;
+      --hint: #94a3b8;
+      --accent: #10b981;
+      --btn: #3b82f6;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 16px; padding-bottom: 40px; }
+    body { background: var(--bg); color: var(--text); padding: 14px; padding-bottom: 86px; }
 
-    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-    .header h1 { font-size: 20px; font-weight: 700; }
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .header h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.5px; }
     .user-badge { font-size: 13px; color: var(--hint); }
 
     .card {
       background: var(--card);
       border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 18px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.07);
     }
 
-    .balance-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .balance-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
     .balance-label { font-size: 13px; color: var(--hint); }
-    .balance-amount { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .balance-amount { font-size: 24px; font-weight: 700; color: var(--accent); margin-top: 2px; }
 
     .btn {
       background: var(--btn);
-      color: var(--btn-text);
+      color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 10px 16px;
-      font-size: 14px;
+      padding: 10px 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-green { background: var(--accent); color: #052e16; width: 100%; padding: 12px; font-size: 14px; margin-top: 10px; }
 
-    .section-title { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+    .status-msg { font-size: 13px; margin-top: 8px; color: var(--hint); line-height: 1.4; }
 
-    .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    .section-banner {
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      text-align: center;
+      padding: 10px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 12px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
     .pkg-card {
       background: var(--card);
       border-radius: 14px;
-      padding: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.06);
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      cursor: pointer;
     }
-    .pkg-stars { font-size: 17px; font-weight: 700; }
-    .pkg-price { font-size: 13px; color: var(--hint); }
+    .pkg-card.selected { border-color: var(--accent); background: rgba(16, 185, 129, 0.12); }
+    .pkg-emoji { font-size: 28px; }
+    .pkg-stars-badge {
+      font-size: 11px;
+      background: rgba(250, 204, 21, 0.15);
+      color: #facc15;
+      padding: 2px 8px;
+      border-radius: 99px;
+      font-weight: 600;
+    }
+    .pkg-price-pill {
+      font-size: 12px;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-weight: 600;
+    }
 
-    .ai-box { display: flex; flex-direction: column; gap: 10px; }
-    .ai-reply {
-      font-size: 14px;
-      line-height: 1.5;
+    .toggle-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .toggle-btn {
+      background: var(--card);
       color: var(--text);
-      background: rgba(0, 0, 0, 0.2);
-      padding: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 12px;
-      min-height: 54px;
-      white-space: pre-wrap;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
-    .ai-input-row { display: flex; gap: 8px; }
-    .ai-input {
-      flex: 1;
-      padding: 10px 12px;
+    .toggle-btn.active { border-color: var(--accent); color: var(--accent); background: rgba(16, 185, 129, 0.12); }
+
+    .target-box { margin-top: 14px; }
+    .target-label {
+      display: inline-block;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .input {
+      width: 100%;
+      padding: 12px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.12);
       background: var(--bg);
@@ -83,79 +131,236 @@
       outline: none;
     }
 
-    .status-msg { font-size: 13px; margin-top: 8px; color: var(--hint); }
+    .ai-reply {
+      font-size: 14px;
+      line-height: 1.5;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 12px;
+      border-radius: 12px;
+      min-height: 80px;
+      white-space: pre-wrap;
+      margin-bottom: 10px;
+    }
+    .ai-row { display: flex; gap: 8px; }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px;
+      z-index: 100;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--hint);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 10px;
+    }
+    .nav-btn span.icon { font-size: 18px; }
+    .nav-btn.active { color: var(--accent); background: rgba(16, 185, 129, 0.12); }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>Kryvon</h1>
+    <h1>KRYVON</h1>
     <div class="user-badge" id="userBadge">Yuklanmoqda...</div>
   </div>
 
-  <!-- Balance Card -->
   <div class="card">
     <div class="balance-row">
       <div>
-        <div class="balance-label">Sizning balansingiz</div>
+        <div class="balance-label">Asosiy balans</div>
         <div class="balance-amount" id="balanceDisplay">...</div>
       </div>
-     <button class="btn" id="topupBtn">+ To'ldirish</button>
+      <button class="btn" id="topupBtn">+ To'ldirish</button>
     </div>
     <div class="status-msg" id="balanceStatus"></div>
   </div>
 
-  <!-- Stars Packages -->
-  <div class="section-title">⭐ Telegram Stars sotib olish</div>
-  <div class="grid" id="packagesGrid"></div>
-
-  <!-- AI Assistant -->
-  <div class="section-title">🤖 Kryvon AI Yordamchi</div>
-  <div class="card ai-box">
-    <div class="ai-reply" id="aiReply">Savolingizni yozing...</div>
-    <div class="ai-input-row">
-      <input class="ai-input" id="aiInput" type="text" placeholder="Savol yozing..." />
-      <button class="btn" id="aiSendBtn">Yuborish</button>
+  <!-- 1. STARS -->
+  <div class="section active" id="tab-stars">
+    <div class="section-banner">⭐ Qaysi Stars paketini olasiz tanlang</div>
+    <div class="grid-2" id="starsGrid"></div>
+    <div class="card target-box">
+      <div class="target-label">Stars kimga jo'natilsin userini yozing...</div>
+      <input class="input" id="starsTarget" placeholder="@username" />
+      <button class="btn btn-green" onclick="submitStars()">⭐ Sotib olish</button>
     </div>
   </div>
 
-<script>
+  <!-- 2. PREMIUM -->
+  <div class="section" id="tab-premium">
+    <div class="section-banner">🟣 Telegram Premium olish usulini tanlang</div>
+    <div class="toggle-row">
+      <button class="toggle-btn active" id="btnPremLogin" onclick="setPremMode('login')">🔐 Akkauntga kirib</button>
+      <button class="toggle-btn" id="btnPremNoLogin" onclick="setPremMode('nologin')">🚀 Kirmasdan</button>
+    </div>
+    <div class="grid-2" id="premiumGrid"></div>
+    <div class="card target-box">
+      <div class="target-label">Premium kimga olinadi userini yozing...</div>
+      <input class="input" id="premTarget" placeholder="@username" />
+      <button class="btn btn-green" onclick="submitPremium()">🟣 Sotib olish</button>
+    </div>
+  </div>
+
+  <!-- 3. GIFT -->
+  <div class="section" id="tab-gift">
+    <div class="section-banner">🎁 Qaysi giftni olasiz tanlang</div>
+    <div class="grid-4" id="giftGrid"></div>
+    <div class="card target-box">
+      <div class="target-label">Gift kimga jo'natilsin userini yozing...</div>
+      <input class="input" id="giftTarget" placeholder="@username" />
+      <button class="btn btn-green" onclick="submitGift()">🎁 Sotib olish</button>
+    </div>
+  </div>
+
+  <!-- 4. AI -->
+  <div class="section" id="tab-ai">
+    <div class="section-banner">🤖 Kryvon AI Yordamchi</div>
+    <div class="card">
+      <div class="ai-reply" id="aiReply">Savolingizni yozing...</div>
+      <div class="ai-row">
+        <input class="input" id="aiInput" placeholder="Savol yozing..." />
+        <button class="btn" id="aiSendBtn">Yuborish</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" onclick="switchTab('stars', this)"><span class="icon">⭐</span><span>Stars</span></button>
+    <button class="nav-btn" onclick="switchTab('premium', this)"><span class="icon">🟣</span><span>Premium</span></button>
+    <button class="nav-btn" onclick="switchTab('gift', this)"><span class="icon">🎁</span><span>Gift</span></button>
+    <button class="nav-btn" onclick="switchTab('ai', this)"><span class="icon">🤖</span><span>Kryvon AI</span></button>
+  </nav>
+
+  <script>
     const API_URL = "https://kryvon-api-1.onrender.com";
+    const CARD_NUMBER = "5614681277147462";
 
     const tg = window.Telegram?.WebApp;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
 
     const tgUser = tg?.initDataUnsafe?.user;
     const USER_ID = tgUser?.id || 123456;
     document.getElementById("userBadge").textContent = tgUser?.first_name
-      ? `@${tgUser.username || tgUser.first_name}`
-      : `Test ID: ${USER_ID}`;
+      ? `@${tgUser.username || tgUser.first_name}` : `Test ID: ${USER_ID}`;
 
     const balanceDisplay = document.getElementById("balanceDisplay");
     const balanceStatus = document.getElementById("balanceStatus");
-    const topupBtn = document.getElementById("topupBtn");
-    const packagesGrid = document.getElementById("packagesGrid");
-    const aiInput = document.getElementById("aiInput");
-    const aiSendBtn = document.getElementById("aiSendBtn");
-    const aiReply = document.getElementById("aiReply");
 
-    const PACKAGES = [
-      { stars: 50, price: 11000 },
-      { stars: 100, price: 22000 },
-      { stars: 200, price: 44000 },
-      { stars: 500, price: 105000 },
-      { stars: 1000, price: 210000 },
+    const STARS_LIST = [
+      { stars: 50, price: 12000 },
+      { stars: 100, price: 23000 },
+      { stars: 200, price: 45000 },
+      { stars: 500, price: 110000 },
+      { stars: 1000, price: 215000 },
     ];
 
-    function formatSom(num) {
-      return Number(num).toLocaleString("uz-UZ") + " so'm";
+    const PREMIUM_LIST = {
+      login: [
+        { id: "login_1", label: "1 oylik", price: 45000 },
+        { id: "login_12", label: "1 yillik", price: 285000 },
+      ],
+      nologin: [
+        { id: "nologin_3", label: "3 oylik", price: 170000 },
+        { id: "nologin_6", label: "6 oylik", price: 225000 },
+        { id: "nologin_12", label: "1 yillik", price: 400000 },
+      ],
+    };
+
+    const GIFT_LIST = [
+      { id: "heart", emoji: "💝", stars: 13, price: 4275 },
+      { id: "teddy", emoji: "🧸", stars: 13, price: 4275 },
+      { id: "giftbox", emoji: "🎁", stars: 21, price: 6100 },
+      { id: "rose", emoji: "🌹", stars: 21, price: 6100 },
+      { id: "cake", emoji: "🎂", stars: 43, price: 10650 },
+      { id: "bouquet", emoji: "💐", stars: 43, price: 10650 },
+      { id: "rocket", emoji: "🚀", stars: 43, price: 10650 },
+      { id: "champagne", emoji: "🍾", stars: 43, price: 10650 },
+      { id: "trophy", emoji: "🏆", stars: 85, price: 19700 },
+      { id: "ring", emoji: "💍", stars: 85, price: 19700 },
+      { id: "diamond", emoji: "💎", stars: 85, price: 19700 },
+    ];
+
+    let selectedStars = 50;
+    let premMode = "login";
+    let selectedPrem = "login_1";
+    let selectedGift = "heart";
+
+    function formatSom(num) { return Number(num).toLocaleString("uz-UZ") + " so'm"; }
+    function notify(msg) { balanceStatus.textContent = msg; if (tg?.showAlert) tg.showAlert(msg); }
+
+    document.getElementById("topupBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(CARD_NUMBER);
+      notify("💳 Karta nusxalandi: 5614 6812 7714 7462. Pul o'tkazib chek (skrinshot) ni botga yuboring!");
+    });
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".section").forEach((el) => el.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((el) => el.classList.remove("active"));
+      document.getElementById(`tab-${tab}`).classList.add("active");
+      btn.classList.add("active");
     }
 
-    function notify(msg) {
-      balanceStatus.textContent = msg;
-      if (tg?.showAlert) tg.showAlert(msg);
+    function setPremMode(mode) {
+      premMode = mode;
+      selectedPrem = PREMIUM_LIST[mode][0].id;
+      document.getElementById("btnPremLogin").classList.toggle("active", mode === "login");
+      document.getElementById("btnPremNoLogin").classList.toggle("active", mode === "nologin");
+      renderPremium();
+    }
+
+    function renderStars() {
+      const grid = document.getElementById("starsGrid");
+      grid.innerHTML = "";
+      STARS_LIST.forEach((p) => {
+        const el = document.createElement("div");
+        el.className = "pkg-card" + (selectedStars === p.stars ? " selected" : "");
+        el.innerHTML = `<div class="pkg-emoji">⭐</div><b>${p.stars} Stars</b><div class="pkg-price-pill">${formatSom(p.price)}</div>`;
+        el.onclick = () => { selectedStars = p.stars; renderStars(); };
+        grid.appendChild(el);
+      });
+    }
+
+    function renderPremium() {
+      const grid = document.getElementById("premiumGrid");
+      grid.innerHTML = "";
+      PREMIUM_LIST[premMode].forEach((p) => {
+        const el = document.createElement("div");
+        el.className = "pkg-card" + (selectedPrem === p.id ? " selected" : "");
+        el.innerHTML = `<div class="pkg-emoji">🟣</div><b>${p.label}</b><div class="pkg-price-pill">${formatSom(p.price)}</div>`;
+        el.onclick = () => { selectedPrem = p.id; renderPremium(); };
+        grid.appendChild(el);
+      });
+    }
+
+    function renderGifts() {
+      const grid = document.getElementById("giftGrid");
+      grid.innerHTML = "";
+      GIFT_LIST.forEach((g) => {
+        const el = document.createElement("div");
+        el.className = "pkg-card" + (selectedGift === g.id ? " selected" : "");
+        el.innerHTML = `
+          <div class="pkg-emoji">${g.emoji}</div>
+          <div class="pkg-stars-badge">⭐ ${g.stars}</div>
+          <div class="pkg-price-pill">${formatSom(g.price)}</div>
+        `;
+        el.onclick = () => { selectedGift = g.id; renderGifts(); };
+        grid.appendChild(el);
+      });
     }
 
     async function loadBalance() {
@@ -163,77 +368,76 @@
         const res = await fetch(`${API_URL}/api/balance/${USER_ID}?username=${tgUser?.username || ""}`);
         const data = await res.json();
         balanceDisplay.textContent = formatSom(data.balance);
-      } catch (err) {
+      } catch {
         balanceDisplay.textContent = "Xatolik";
-        balanceStatus.textContent = "Server uyg'onmoqda, biroz kuting va qayta urining...";
       }
     }
 
-    topupBtn.addEventListener("click", () => {
-      notify("💳 Hisobni to'ldirish uchun 5614 6812 7714 7462 raqamiga pul o'tkazing va chek (skrinshot) ni botga yuboring!");
-    });
-
-    async function buyStars(stars, btn) {
-      btn.disabled = true;
-      balanceStatus.textContent = `⏳ ${stars} Stars sotib olinmoqda...`;
-      try {
-        const res = await fetch(`${API_URL}/api/buy-stars`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user_id: USER_ID, stars }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Xatolik");
-        balanceDisplay.textContent = formatSom(data.balance);
-        notify(`✅ ${stars} Stars muvaffaqiyatli sotib olindi!`);
-      } catch (err) {
-        notify("❌ " + err.message);
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function renderPackages() {
-      packagesGrid.innerHTML = "";
-      PACKAGES.forEach((pkg) => {
-        const card = document.createElement("div");
-        card.className = "pkg-card";
-        card.innerHTML = `
-          <div class="pkg-stars">⭐ ${pkg.stars} Stars</div>
-          <div class="pkg-price">${formatSom(pkg.price)}</div>
-          <button class="btn">Sotib olish</button>
-        `;
-        const btn = card.querySelector("button");
-        btn.addEventListener("click", () => buyStars(pkg.stars, btn));
-        packagesGrid.appendChild(card);
+    async function submitStars() {
+      const target = document.getElementById("starsTarget").value.trim();
+      if (!target.startsWith("@")) return notify("❌ Kimga jo'natilishini @username ko'rinishida yozing!");
+      const res = await fetch(`${API_URL}/api/buy-stars`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: USER_ID, stars: selectedStars, target_username: target }),
       });
+      const data = await res.json();
+      if (!res.ok) return notify("❌ " + (data.detail || "Xatolik"));
+      balanceDisplay.textContent = formatSom(data.balance);
+      notify(`✅ ${selectedStars} Stars (${target} uchun) buyurtma qilindi!`);
     }
 
-    aiSendBtn.addEventListener("click", async () => {
-      const message = aiInput.value.trim();
-      if (!message) return;
+    async function submitPremium() {
+      const target = document.getElementById("premTarget").value.trim();
+      if (!target.startsWith("@")) return notify("❌ Kimga olinishini @username ko'rinishida yozing!");
+      const res = await fetch(`${API_URL}/api/buy-premium`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: USER_ID, plan_id: selectedPrem, target_username: target }),
+      });
+      const data = await res.json();
+      if (!res.ok) return notify("❌ " + (data.detail || "Xatolik"));
+      balanceDisplay.textContent = formatSom(data.balance);
+      notify(`✅ ${data.plan_name} (${target} uchun) buyurtma qilindi!`);
+    }
 
-      aiReply.textContent = "⏳ Javob yozilmoqda...";
-      aiSendBtn.disabled = true;
+    async function submitGift() {
+      const target = document.getElementById("giftTarget").value.trim();
+      if (!target.startsWith("@")) return notify("❌ Gift kimga jo'natilishini @username ko'rinishida yozing!");
+      const res = await fetch(`${API_URL}/api/buy-gift`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: USER_ID, gift_id: selectedGift, target_username: target }),
+      });
+      const data = await res.json();
+      if (!res.ok) return notify("❌ " + (data.detail || "Xatolik"));
+      balanceDisplay.textContent = formatSom(data.balance);
+      notify(`✅ ${data.gift_name} (${target} uchun) buyurtma qilindi!`);
+    }
 
+    document.getElementById("aiSendBtn").addEventListener("click", async () => {
+      const input = document.getElementById("aiInput");
+      const reply = document.getElementById("aiReply");
+      const msg = input.value.trim();
+      if (!msg) return;
+      reply.textContent = "⏳ Javob yozilmoqda...";
       try {
         const res = await fetch(`${API_URL}/api/chat`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message }),
+          body: JSON.stringify({ message: msg }),
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Server xatosi");
-        aiReply.textContent = data.reply;
-        aiInput.value = "";
-      } catch (err) {
-        aiReply.textContent = "❌ Xatolik: " + err.message;
-      } finally {
-        aiSendBtn.disabled = false;
+        reply.textContent = data.reply || data.detail;
+        input.value = "";
+      } catch {
+        reply.textContent = "❌ Server bilan ulanishda xato.";
       }
     });
 
-    renderPackages();
+    renderStars();
+    renderPremium();
+    renderGifts();
     loadBalance();
   </script>
 </body>
