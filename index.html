@@ -63,7 +63,7 @@
     }
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 
     .pkg-card {
       background: var(--card);
@@ -143,6 +143,16 @@
     }
     .ai-row { display: flex; gap: 8px; }
 
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 14px;
+    }
+    .lb-row:last-child { border-bottom: none; }
+    .lb-pts { color: var(--accent); font-weight: 700; }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -151,8 +161,8 @@
       background: var(--card);
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      padding: 8px 6px;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 8px 4px;
       z-index: 100;
     }
     .nav-btn {
@@ -163,10 +173,10 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       cursor: pointer;
-      padding: 6px 4px;
+      padding: 6px 2px;
       border-radius: 10px;
     }
     .nav-btn span.icon { font-size: 18px; }
@@ -219,7 +229,7 @@
   <!-- 3. GIFT -->
   <div class="section" id="tab-gift">
     <div class="section-banner">🎁 Qaysi giftni olasiz tanlang</div>
-    <div class="grid-4" id="giftGrid"></div>
+    <div class="grid-3" id="giftGrid"></div>
     <div class="card target-box">
       <div class="target-label">Gift kimga jo'natilsin userini yozing...</div>
       <input class="input" id="giftTarget" placeholder="@username" />
@@ -227,7 +237,13 @@
     </div>
   </div>
 
-  <!-- 4. AI -->
+  <!-- 4. TOP LEADERBOARD -->
+  <div class="section" id="tab-top">
+    <div class="section-banner">👑 TOP Xaridorlar (Leaderboard)</div>
+    <div class="card" id="leaderboardList">Yuklanmoqda...</div>
+  </div>
+
+  <!-- 5. AI -->
   <div class="section" id="tab-ai">
     <div class="section-banner">🤖 Kryvon AI Yordamchi</div>
     <div class="card">
@@ -243,7 +259,8 @@
     <button class="nav-btn active" onclick="switchTab('stars', this)"><span class="icon">⭐</span><span>Stars</span></button>
     <button class="nav-btn" onclick="switchTab('premium', this)"><span class="icon">🟣</span><span>Premium</span></button>
     <button class="nav-btn" onclick="switchTab('gift', this)"><span class="icon">🎁</span><span>Gift</span></button>
-    <button class="nav-btn" onclick="switchTab('ai', this)"><span class="icon">🤖</span><span>Kryvon AI</span></button>
+    <button class="nav-btn" onclick="switchTab('top', this); loadLeaderboard();"><span class="icon">👑</span><span>TOP</span></button>
+    <button class="nav-btn" onclick="switchTab('ai', this)"><span class="icon">🤖</span><span>AI</span></button>
   </nav>
 
   <script>
@@ -373,6 +390,28 @@
       }
     }
 
+    async function loadLeaderboard() {
+      const box = document.getElementById("leaderboardList");
+      box.textContent = "⏳ Yuklanmoqda...";
+      try {
+        const res = await fetch(`${API_URL}/api/leaderboard`);
+        const data = await res.json();
+        if (!data.top || !data.top.length) {
+          box.textContent = "Hozircha reyting bo'sh. Birinchi bo'lib xarid qiling!";
+          return;
+        }
+        const medals = ["🥇", "🥈", "🥉"];
+        box.innerHTML = data.top.map((u, i) => `
+          <div class="lb-row">
+            <span>${medals[i] || (i + 1) + "."} <b>${u.username}</b></span>
+            <span class="lb-pts">${u.points.toLocaleString("uz-UZ")} ball</span>
+          </div>
+        `).join("");
+      } catch {
+        box.textContent = "❌ Reytingni yuklab bo'lmadi.";
+      }
+    }
+
     async function submitStars() {
       const target = document.getElementById("starsTarget").value.trim();
       if (!target.startsWith("@")) return notify("❌ Kimga jo'natilishini @username ko'rinishida yozing!");
@@ -384,7 +423,7 @@
       const data = await res.json();
       if (!res.ok) return notify("❌ " + (data.detail || "Xatolik"));
       balanceDisplay.textContent = formatSom(data.balance);
-      notify(`✅ ${selectedStars} Stars (${target} uchun) buyurtma qilindi!`);
+      notify(`✅ ${selectedStars} Stars (${target} uchun) buyurtma qilindi! +${data.earned_points} ball`);
     }
 
     async function submitPremium() {
@@ -398,12 +437,12 @@
       const data = await res.json();
       if (!res.ok) return notify("❌ " + (data.detail || "Xatolik"));
       balanceDisplay.textContent = formatSom(data.balance);
-      notify(`✅ ${data.plan_name} (${target} uchun) buyurtma qilindi!`);
+      notify(`✅ ${data.plan_name} (${target} uchun) buyurtma qilindi! +${data.earned_points} ball`);
     }
 
     async function submitGift() {
       const target = document.getElementById("giftTarget").value.trim();
-      if (!target.startsWith("@")) return notify("❌ Gift kimga jo'natilishini @username ko'rinishida yozing!");
+      if (!target.startsWith("@")) return notify("❌ Gift kimga jo'natilsin @username ko'rinishida yozing!");
       const res = await fetch(`${API_URL}/api/buy-gift`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -412,7 +451,7 @@
       const data = await res.json();
       if (!res.ok) return notify("❌ " + (data.detail || "Xatolik"));
       balanceDisplay.textContent = formatSom(data.balance);
-      notify(`✅ ${data.gift_name} (${target} uchun) buyurtma qilindi!`);
+      notify(`✅ ${data.gift_name} (${target} uchun) buyurtma qilindi! +${data.earned_points} ball`);
     }
 
     document.getElementById("aiSendBtn").addEventListener("click", async () => {
