@@ -118,7 +118,7 @@
     </div>
   </div>
 
-  <script>
+<script>
     const API_URL = "https://kryvon-api-1.onrender.com";
 
     const tg = window.Telegram?.WebApp;
@@ -127,7 +127,6 @@
       tg.expand();
     }
 
-    // Real Telegram user ID inside Telegram, fallback ID for browser testing
     const tgUser = tg?.initDataUnsafe?.user;
     const USER_ID = tgUser?.id || 123456;
     document.getElementById("userBadge").textContent = tgUser?.first_name
@@ -143,11 +142,11 @@
     const aiReply = document.getElementById("aiReply");
 
     const PACKAGES = [
-      { stars: 50, price: 11000 },
-      { stars: 100, price: 22000 },
-      { stars: 200, price: 44000 },
+      { stars: 50, price: 12000 },
+      { stars: 100, price: 23000 },
+      { stars: 200, price: 45000 },
       { stars: 500, price: 110000 },
-      { stars: 1000, price: 210000 },
+      { stars: 1000, price: 215000 },
     ];
 
     function formatSom(num) {
@@ -161,7 +160,7 @@
 
     async function loadBalance() {
       try {
-        const res = await fetch(`${API_URL}/api/balance/${USER_ID}?username=${tgUser?.username || ""}`)
+        const res = await fetch(`${API_URL}/api/balance/${USER_ID}?username=${tgUser?.username || ""}`);
         const data = await res.json();
         balanceDisplay.textContent = formatSom(data.balance);
       } catch (err) {
@@ -171,25 +170,7 @@
     }
 
     topupBtn.addEventListener("click", () => {
-  notify("💳 Hisobni to'ldirish uchun 5614681277147462 raqamiga pul o'tkazing va chek (skrinshot) ni botga yuboring!");
-});
-      topupBtn.disabled = true;
-      balanceStatus.textContent = "⏳ Balans to'ldirilmoqda...";
-      try {
-        const res = await fetch(`${API_URL}/api/topup`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ user_id: USER_ID, amount: 50000 }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Xatolik");
-        balanceDisplay.textContent = formatSom(data.balance);
-        balanceStatus.textContent = "✅ +50,000 so'm qo'shildi!";
-      } catch (err) {
-        notify("❌ " + err.message);
-      } finally {
-        topupBtn.disabled = false;
-      }
+      notify("💳 Hisobni to'ldirish uchun +998 90 123 45 67 raqamiga pul o'tkazing va chek (skrinshot) ni botga yuboring!");
     });
 
     async function buyStars(stars, btn) {
