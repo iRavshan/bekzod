@@ -99,7 +99,7 @@
         <div class="balance-label">Sizning balansingiz</div>
         <div class="balance-amount" id="balanceDisplay">...</div>
       </div>
-      <button class="btn" id="topupBtn">+ 50,000 so'm</button>
+     <button class="btn" id="topupBtn">+ To'ldirish</button>
     </div>
     <div class="status-msg" id="balanceStatus"></div>
   </div>
@@ -143,11 +143,11 @@
     const aiReply = document.getElementById("aiReply");
 
     const PACKAGES = [
-      { stars: 50, price: 12000 },
-      { stars: 100, price: 23000 },
-      { stars: 200, price: 45000 },
+      { stars: 50, price: 11000 },
+      { stars: 100, price: 22000 },
+      { stars: 200, price: 44000 },
       { stars: 500, price: 110000 },
-      { stars: 1000, price: 215000 },
+      { stars: 1000, price: 210000 },
     ];
 
     function formatSom(num) {
@@ -161,7 +161,7 @@
 
     async function loadBalance() {
       try {
-        const res = await fetch(`${API_URL}/api/balance/${USER_ID}`);
+        const res = await fetch(`${API_URL}/api/balance/${USER_ID}?username=${tgUser?.username || ""}`)
         const data = await res.json();
         balanceDisplay.textContent = formatSom(data.balance);
       } catch (err) {
@@ -170,7 +170,9 @@
       }
     }
 
-    topupBtn.addEventListener("click", async () => {
+    topupBtn.addEventListener("click", () => {
+  notify("💳 Hisobni to'ldirish uchun 5614681277147462 raqamiga pul o'tkazing va chek (skrinshot) ni botga yuboring!");
+});
       topupBtn.disabled = true;
       balanceStatus.textContent = "⏳ Balans to'ldirilmoqda...";
       try {
